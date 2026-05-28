@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>MUX & DEMUX | Multi-Variasi Simulator | TDM Demo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(145deg, #0a0f1a 0%, #0f1825 100%);
+            color: #e2e8f0;
+            padding: 1.5rem;
+            min-height: 100vh;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        
+        /* Header */
+        .hero { text-align: center; margin-bottom: 2rem; }
+        .hero h1 { font-size: 2.5rem; background: linear-gradient(135deg, #6ee7b7, #3b82f6); background-clip: text; -webkit-background-clip: text; color: transparent; }
+        .hero p { color: #94a3b8; margin-top: 0.5rem; }
+        
+        /* Control Panel */
+        .control-bar {
+            background: rgba(15, 25, 45, 0.8);
+            border-radius: 1.5rem;
+            padding: 1rem 1.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #2d4a6e;
+        }
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        .control-group label {
+            font-weight: 600;
+            color: #6ee7b7;
+        }
+        select, input {
+            background: #1e2a3a;
+            border: 1px solid #3b5a7a;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        button {
+            background: #2b7a62;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: white;
+            transition: all 0.2s;
+        }
+        button:hover { background: #3b9a7a; transform: scale(1.02); }
+        
+        /* Dual Simulator Grid */
+        .sim-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        .sim-card {
+            flex: 1;
+            min-width: 380px;
+            background: rgba(15, 25, 45, 0.7);
+            backdrop-filter: blur(4px);
+            border-radius: 1.5rem;
+            border: 1px solid #2d4a6e;
+            overflow: hidden;
+        }
+        .sim-header {
+            padding: 1rem 1.5rem;
+            font-size: 1.3rem;
+            font-weight: 700;
+            border-bottom: 2px solid;
+        }
+        .mux-header { background: linear-gradient(90deg, #064e3b, #0d2b1f); border-bottom-color: #10b981; }
+        .demux-header { background: linear-gradient(90deg, #1e3a5f, #0f2a44); border-bottom-color: #3b82f6; }
+        .sim-body { padding: 1.5rem; }
+        
+        /* Canvas dan Input */
+        canvas {
+            background: #0a0f1a;
+            border-radius: 1rem;
+            width: 100%;
+            height: auto;
+            margin-bottom: 1rem;
+            border: 1px solid #2d5a7a;
+        }
+        .input-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin: 1rem 0;
+        }
+        .data-btn {
+            background: #1e2e42;
+            border: 1px solid #3b5a7a;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .data-btn.active { background: #10b981; box-shadow: 0 0 8px #10b981; }
+        .selector-bits { display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 1rem 0; }
+        .bit {
+            background: #1e2e42;
+            padding: 0.5rem 1.2rem;
+            border-radius: 2rem;
+            font-family: monospace;
+            font-weight: bold;
+            cursor: pointer;
+            border: 1px solid #3b5a7a;
+        }
+        .bit.on { background: #f59e0b; color: #0a0f1a; }
+        .result-value {
+            background: #0a1420;
+            padding: 0.8rem;
+            border-radius: 1rem;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #fbbf24;
+            margin-top: 1rem;
+        }
+        .led-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            justify-content: center;
+            margin: 1rem 0;
+        }
+        .led {
+            background: #1e2a3a;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            min-width: 65px;
+            text-align: center;
+        }
+        .led.active-led { background: #f59e0b; color: #0a0f1a; }
+        
+        /* TDM Demo Section */
+        .tdm-section {
+            background: rgba(15, 25, 45, 0.7);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            border: 1px solid #2d4a6e;
+        }
+        .tdm-visual {
+            background: #0a0f1a;
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            margin: 1rem 0;
+        }
+        .tdm-slots {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.5rem;
+            margin: 1rem 0;
+        }
+        .slot {
+            background: #1e3a5f;
+            padding: 0.8rem 1.2rem;
+            border-radius: 0.8rem;
+            font-family: monospace;
+            font-weight: bold;
+            transition: all 0.1s;
+        }
+        .slot.active {
+            background: #f59e0b;
+            color: #0a0f1a;
+            transform: scale(1.05);
+        }
+        
+        .info-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+        .info-table th, .info-table td {
+            border: 1px solid #2d5a7a;
+            padding: 8px 12px;
+            text-align: left;
+        }
+        .info-table th { background: #1e3a5f; }
+        
+        footer { text-align: center; margin-top: 2rem; color: #5b6e8c; font-size: 0.8rem; }
+        @media (max-width: 850px) { .sim-card { min-width: 100%; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="hero">
+        <h1>🎛️ MUX & DEMUX MULTI-VARIASI SIMULATOR</h1>
+        <p>Support 2:1 | 4:1 | 8:1 | 16:1 • Selector Dinamis • TDM Demo</p>
+    </div>
+
+    <!-- Control Bar -->
+    <div class="control-bar">
+        <div class="control-group">
+            <label>🔀 MUX Type:</label>
+            <select id="muxTypeSelect">
+                <option value="2">2:1 Multiplexer</option>
+                <option value="4" selected>4:1 Multiplexer</option>
+                <option value="8">8:1 Multiplexer</option>
+                <option value="16">16:1 Multiplexer</option>
+            </select>
+        </div>
+        <div class="control-group">
+            <label>🔁 DEMUX Type:</label>
+            <select id="demuxTypeSelect">
+                <option value="2">1:2 Demultiplexer</option>
+                <option value="4" selected>1:4 Demultiplexer</option>
+                <option value="8">1:8 Demultiplexer</option>
+                <option value="16">1:16 Demultiplexer</option>
+            </select>
+        </div>
+        <button id="resetBtn">⟳ Reset Semua Input</button>
+    </div>
+
+    <div class="sim-grid">
+        <!-- MUX SECTION -->
+        <div class="sim-card">
+            <div class="sim-header mux-header">🔀 MULTIPLEXER <span id="muxSizeLabel">4:1</span></div>
+            <div class="sim-body">
+                <canvas id="muxCanvas" width="600" height="300" style="width:100%; max-width:600px;"></canvas>
+                <div id="muxInputsArea" class="input-buttons"></div>
+                <div id="muxSelectorArea" class="selector-bits"></div>
+                <div class="result-value" id="muxOutput">Output Y = 0</div>
+            </div>
+        </div>
+
+        <!-- DEMUX SECTION -->
+        <div class="sim-card">
+            <div class="sim-header demux-header">🔁 DEMULTIPLEXER <span id="demuxSizeLabel">1:4</span></div>
+            <div class="sim-body">
+                <canvas id="demuxCanvas" width="600" height="300" style="width:100%; max-width:600px;"></canvas>
+                <div class="input-buttons">
+                    <button id="demuxDataBtn" class="data-btn">D = 0</button>
+                </div>
+                <div id="demuxSelectorArea" class="selector-bits"></div>
+                <div id="demuxLedsArea" class="led-strip"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TDM DEMO SECTION -->
+    <div class="tdm-section">
+        <h3 style="color: #6ee7b7; margin-bottom: 0.8rem;">⏱️ Time Division Multiplexing (TDM) Demo</h3>
+        <p>MUX bergantian memilih setiap input dalam slot waktu. Di sisi penerima, DEMUX sinkron akan memisahkan kembali. Klik <strong>Start TDM</strong> untuk melihat simulasi!</p>
+        <div class="tdm-visual">
+            <div id="tdmSlots" class="tdm-slots"></div>
+            <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 1rem;">
+                <button id="tdmStartBtn">▶ Start TDM</button>
+                <button id="tdmStopBtn">⏹️ Stop</button>
+                <span style="background:#1e2a3a; padding: 0.5rem 1rem; border-radius: 2rem;">Kecepatan: <span id="tdmSpeed">500</span> ms</span>
+                <input type="range" id="tdmSpeedSlider" min="100" max="1000" step="50" value="500" style="width:150px;">
+            </div>
+        </div>
+        <p style="font-size: 0.8rem; margin-top: 1rem;">💡 <strong>Inti TDM:</strong> Dengan selector bergantian cepat (mikro/nanodetik), semua data terkirim lewat 1 jalur. Simulasi ini memperlambat agar terlihat.</p>
+    </div>
+
+    <!-- Informasi Tambahan -->
+    <div style="background: rgba(15,25,45,0.5); border-radius: 1rem; padding: 1rem; margin-top: 1.5rem;">
+        <h3 style="color:#6ee7b7;">📊 Perbandingan Jenis MUX/DEMUX</h3>
+        <table class="info-table">
+            <thead><tr><th>Jenis</th><th>Jumlah Input MUX</th><th>Jumlah Output DEMUX</th><th>Jumlah Selektor</th><th>Contoh IC</th></tr></thead>
+            <tbody>
+                <tr><td>2:1 / 1:2</td><td>2</td><td>2</td><td>1</td><td>74LS157 (Quad 2:1)</td></tr>
+                <tr><td>4:1 / 1:4</td><td>4</td><td>4</td><td>2</td><td>74LS153, 74LS139</td></tr>
+                <tr><td>8:1 / 1:8</td><td>8</td><td>8</td><td>3</td><td>74LS151, 74LS138</td></tr>
+                <tr><td>16:1 / 1:16</td><td>16</td><td>16</td><td>4</td><td>74LS150, 74LS154</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <footer>🎮 Multi-Variasi Simulator | Klik input & selector | TDM Demo menunjukkan bagaimana data bergantian dikirim</footer>
+</div>
+
+<script>
+    // ======================= STATE =======================
+    let muxType = 4;      // 2,4,8,16
+    let demuxType = 4;
+    let muxInputs = [0,1,0,1];  // akan di-resize sesuai type
+    let muxSelect = [0,0];       // panjang sesuai log2(type)
+    let demuxData = 0;
+    let demuxSelect = [0,0];
+    
+    let tdmInterval = null;
+    let tdmRunning = false;
+    let currentSlot = 0;
+
+    // Helper
+    function bitsToNum(bits) { return bits.reduce((acc, b, i) => (acc << 1) | b, 0); }
+    function numToBits(num, nBits) { return Array.from({length: nBits}, (_, i) => (num >> (nBits-1-i)) & 1); }
+    function getSelectorBitsCount(type) { return Math.log2(type); }
+    
+    // Resize arrays sesuai type
+    function resizeMUX() {
+        const nInputs = muxType;
+        const nSelectors = Math.log2(muxType);
+        if (muxInputs.length !== nInputs) {
+            muxInputs = Array.from({length: nInputs}, (_, i) => (i % 2 === 0) ? 0 : 1);
+        }
+        if (muxSelect.length !== nSelectors) {
+            muxSelect = Array(nSelectors).fill(0);
+        }
+        document.getElementById('muxSizeLabel').innerText = `${muxType}:1`;
+    }
+    
+    function resizeDEMUX() {
+        const nOutputs = demuxType;
+        const nSelectors = Math.log2(demuxType);
+        if (demuxSelect.length !== nSelectors) {
+            demuxSelect = Array(nSelectors).fill(0);
+        }
+        document.getElementById('demuxSizeLabel').innerText = `1:${demuxType}`;
+    }
+
+    // ======================= DRAW MUX CANVAS =======================
+    function drawMUX() {
+        const canvas = document.getElementById('muxCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width, h = canvas.height;
+        ctx.fillStyle = '#0a0f1a';
+        ctx.fillRect(0, 0, w, h);
+        
+        const nInputs = muxType;
+        const selIdx = bitsToNum(muxSelect);
+        const startX = 50;
+        const stepY = Math.min(35, (h-80)/nInputs);
+        let startY = 40;
+        if (nInputs > 8) startY = 25;
+        
+        for (let i = 0; i < nInputs; i++) {
+            const y = startY + i * stepY;
+            ctx.beginPath();
+            ctx.moveTo(startX, y);
+            ctx.lineTo(startX + 80, y);
+            ctx.strokeStyle = selIdx === i ? '#fbbf24' : '#3b5a7a';
+            ctx.lineWidth = selIdx === i ? 2.5 : 1;
+            ctx.stroke();
+            ctx.fillStyle = selIdx === i ? '#fbbf24' : '#8aa9cc';
+            ctx.font = '11px monospace';
+            ctx.fillText(`I${i}=${muxInputs[i]}`, startX-35, y+4);
+        }
+        
+        // Kotak MUX
+        ctx.fillStyle = '#1e2a3a';
+        ctx.fillRect(startX+80, 20, 90, h-40);
+        ctx.fillStyle = '#a0c4ff';
+        ctx.font = 'bold 14px monospace';
+        ctx.fillText('MUX', startX+115, h/2);
+        ctx.font = '12px monospace';
+        ctx.fillText(`${muxType}:1`, startX+120, h/2+25);
+        
+        // Output line
+        ctx.beginPath();
+        ctx.moveTo(startX+170, h/2);
+        ctx.lineTo(w-30, h/2);
+        ctx.strokeStyle = '#fbbf24';
+        ctx.stroke();
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText(`Y = ${muxInputs[selIdx]}`, w-70, h/2+4);
+        
+        // Selector info
+        ctx.fillStyle = '#f59e0b';
+        ctx.font = '10px monospace';
+        ctx.fillText(`SEL = ${muxSelect.join('')} → I${selIdx}`, startX+80, h-15);
+    }
+    
+    // ======================= DRAW DEMUX CANVAS =======================
+    function drawDEMUX() {
+        const canvas = document.getElementById('demuxCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width, h = canvas.height;
+        ctx.fillStyle = '#0a0f1a';
+        ctx.fillRect(0, 0, w, h);
+        
+        const nOutputs = demuxType;
+        const selIdx = bitsToNum(demuxSelect);
+        const stepY = Math.min(35, (h-80)/nOutputs);
+        let startY = 40;
+        if (nOutputs > 8) startY = 25;
+        
+        // Input line
+        ctx.beginPath();
+        ctx.moveTo(25, h/2);
+        ctx.lineTo(90, h/2);
+        ctx.strokeStyle = '#fbbf24';
+        ctx.stroke();
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText(`D = ${demuxData}`, 5, h/2+4);
+        
+        // Kotak DEMUX
+        ctx.fillStyle = '#1e2a3a';
+        ctx.fillRect(90, 20, 90, h-40);
+        ctx.fillStyle = '#a0c4ff';
+        ctx.font = 'bold 13px monospace';
+        ctx.fillText('DEMUX', 108, h/2-10);
+        ctx.font = '11px monospace';
+        ctx.fillText(`1:${demuxType}`, 112, h/2+15);
+        
+        // Output lines
+        for (let i = 0; i < nOutputs; i++) {
+            const y = startY + i * stepY;
+            ctx.beginPath();
+            ctx.moveTo(180, y);
+            ctx.lineTo(w-30, y);
+            const active = (i === selIdx);
+            ctx.strokeStyle = active ? '#fbbf24' : '#3b5a7a';
+            ctx.lineWidth = active ? 2.5 : 1;
+            ctx.stroke();
+            const val = active ? demuxData : 0;
+            ctx.fillStyle = active ? '#fbbf24' : '#8aa9cc';
+            ctx.fillText(`Y${i}=${val}`, w-55, y+4);
+            if (active) {
+                ctx.beginPath();
+                ctx.arc(185, y, 4, 0, 2*Math.PI);
+                ctx.fillStyle = '#f59e0b';
+                ctx.fill();
+            }
+        }
+        
+        ctx.fillStyle = '#f59e0b';
+        ctx.font = '10px monospace';
+        ctx.fillText(`SEL = ${demuxSelect.join('')} → Y${selIdx} aktif`, 100, h-15);
+    }
+    
+    // ======================= RENDER MUX UI =======================
+    function renderMUX() {
+        resizeMUX();
+        const container = document.getElementById('muxInputsArea');
+        container.innerHTML = '';
+        for (let i = 0; i < muxType; i++) {
+            const btn = document.createElement('button');
+            btn.className = `data-btn ${muxInputs[i] === 1 ? 'active' : ''}`;
+            btn.textContent = `I${i}=${muxInputs[i]}`;
+            btn.onclick = () => {
+                muxInputs[i] = muxInputs[i] === 1 ? 0 : 1;
+                renderMUX();
+                drawMUX();
+            };
+            container.appendChild(btn);
+        }
+        const selContainer = document.getElementById('muxSelectorArea');
+        selContainer.innerHTML = '';
+        const nSel = Math.log2(muxType);
+        for (let i = 0; i < nSel; i++) {
+            const bit = document.createElement('div');
+            bit.className = `bit ${muxSelect[i] === 1 ? 'on' : ''}`;
+            const bitName = String.fromCharCode(65 + (nSel-1-i));
+            bit.textContent = `S${bitName}=${muxSelect[i]}`;
+            bit.onclick = () => {
+                muxSelect[i] = muxSelect[i] === 1 ? 0 : 1;
+                renderMUX();
+                drawMUX();
+            };
+            selContainer.appendChild(bit);
+        }
+        const selIdx = bitsToNum(muxSelect);
+        document.getElementById('muxOutput').innerHTML = `Output Y = ${muxInputs[selIdx]}`;
+        drawMUX();
+    }
+    
+    // ======================= RENDER DEMUX UI =======================
+    function renderDEMUX() {
+        resizeDEMUX();
+        const dataBtn = document.getElementById('demuxDataBtn');
+        dataBtn.textContent = `D = ${demuxData}`;
+        if (demuxData === 1) dataBtn.classList.add('active');
+        else dataBtn.classList.remove('active');
+        dataBtn.onclick = () => {
+            demuxData = demuxData === 1 ? 0 : 1;
+            renderDEMUX();
+            drawDEMUX();
+        };
+        const selContainer = document.getElementById('demuxSelectorArea');
+        selContainer.innerHTML = '';
+        const nSel = Math.log2(demuxType);
+        for (let i = 0; i < nSel; i++) {
+            const bit = document.createElement('div');
+            bit.className = `bit ${demuxSelect[i] === 1 ? 'on' : ''}`;
+            const bitName = String.fromCharCode(65 + (nSel-1-i));
+            bit.textContent = `S${bitName}=${demuxSelect[i]}`;
+            bit.onclick = () => {
+                demuxSelect[i] = demuxSelect[i] === 1 ? 0 : 1;
+                renderDEMUX();
+                drawDEMUX();
+            };
+            selContainer.appendChild(bit);
+        }
+        const selIdx = bitsToNum(demuxSelect);
+        const ledsDiv = document.getElementById('demuxLedsArea');
+        ledsDiv.innerHTML = '';
+        for (let i = 0; i < demuxType; i++) {
+            const val = (i === selIdx) ? demuxData : 0;
+            const led = document.createElement('div');
+            led.className = `led ${val === 1 ? 'active-led' : ''}`;
+            led.textContent = `Y${i}=${val}`;
+            ledsDiv.appendChild(led);
+        }
+        drawDEMUX();
+    }
+    
+    // ======================= TDM DEMO =======================
+    function updateTDMSlots() {
+        const container = document.getElementById('tdmSlots');
+        container.innerHTML = '';
+        const nInputs = muxType;
+        for (let i = 0; i < nInputs; i++) {
+            const slot = document.createElement('div');
+            slot.className = `slot ${currentSlot === i ? 'active' : ''}`;
+            slot.textContent = `I${i} = ${muxInputs[i]}`;
+            container.appendChild(slot);
+        }
+    }
+    
+    function tdmStep() {
+        currentSlot = (currentSlot + 1) % muxType;
+        // Simulasi MUX memilih slot ini
+        muxSelect = numToBits(currentSlot, Math.log2(muxType));
+        updateTDMSlots();
+        renderMUX();
+    }
+    
+    function startTDM() {
+        if (tdmInterval) clearInterval(tdmInterval);
+        const speed = parseInt(document.getElementById('tdmSpeedSlider').value);
+        document.getElementById('tdmSpeed').innerText = speed;
+        tdmInterval = setInterval(tdmStep, speed);
+        tdmRunning = true;
+    }
+    
+    function stopTDM() {
+        if (tdmInterval) {
+            clearInterval(tdmInterval);
+            tdmInterval = null;
+        }
+        tdmRunning = false;
+    }
+    
+    // ======================= EVENT LISTENERS =======================
+    document.getElementById('muxTypeSelect').addEventListener('change', (e) => {
+        muxType = parseInt(e.target.value);
+        resizeMUX();
+        renderMUX();
+        updateTDMSlots();
+    });
+    document.getElementById('demuxTypeSelect').addEventListener('change', (e) => {
+        demuxType = parseInt(e.target.value);
+        resizeDEMUX();
+        renderDEMUX();
+    });
+    document.getElementById('resetBtn').addEventListener('click', () => {
+        muxInputs = Array.from({length: muxType}, (_, i) => (i % 2 === 0) ? 0 : 1);
+        muxSelect = Array(Math.log2(muxType)).fill(0);
+        demuxData = 0;
+        demuxSelect = Array(Math.log2(demuxType)).fill(0);
+        renderMUX();
+        renderDEMUX();
+        if (tdmRunning) startTDM();
+    });
+    document.getElementById('tdmStartBtn').addEventListener('click', startTDM);
+    document.getElementById('tdmStopBtn').addEventListener('click', stopTDM);
+    document.getElementById('tdmSpeedSlider').addEventListener('input', (e) => {
+        document.getElementById('tdmSpeed').innerText = e.target.value;
+        if (tdmRunning) { startTDM(); }
+    });
+    
+    // Init
+    renderMUX();
+    renderDEMUX();
+    updateTDMSlots();
+</script>
+</body>
+</html>
